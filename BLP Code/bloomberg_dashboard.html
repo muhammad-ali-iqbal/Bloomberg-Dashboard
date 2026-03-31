@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TERMINAL V4.2 — FINANCIAL SYSTEMS</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&display=swap');
+:root {
+  --bg:#0a0a0a;--bg2:#111;--bg3:#161616;--border:#1e1e1e;--border2:#2a2a2a;
+  --green:#00d084;--red:#ff3b3b;--yellow:#f5c518;--orange:#ff8c00;
+  --blue:#4da6ff;--cyan:#00e5ff;--text:#c8c8c8;--dim:#555;--bright:#ebebeb;
+  --accent:#ff6b00;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+  font-family:'IBM Plex Mono',monospace;font-size:11px}
+
+/* ── TOP BAR ── */
+.topbar{display:flex;align-items:center;height:36px;padding:0 12px;gap:12px;
+  background:#0d0d0d;border-bottom:1px solid #1a1a1a;flex-shrink:0}
+.brand{color:var(--accent);font-weight:700;font-size:12px;letter-spacing:2px;
+  padding-right:14px;border-right:1px solid var(--border2)}
+.region{background:var(--accent);color:#000;font-weight:700;font-size:10px;
+  padding:2px 8px;letter-spacing:1px}
+.cmd-sym{color:var(--accent)}
+.cmd-box{background:none;border:none;outline:none;color:var(--bright);
+  font-family:'IBM Plex Mono',monospace;font-size:11px;width:220px;caret-color:var(--accent)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:18px}
+.ttime{color:var(--dim);font-size:10px;letter-spacing:1px}
+.tstatus{color:var(--green);font-size:10px;letter-spacing:2px;font-weight:600}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:var(--green);margin-right:5px;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── LAYOUT ── */
+.layout{display:flex;height:calc(100vh - 36px)}
+.sidebar{width:36px;background:#0d0d0d;border-right:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:5px;flex-shrink:0}
+.sb-btn{width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+  color:var(--dim);cursor:pointer;border:1px solid transparent;font-size:14px;transition:.15s}
+.sb-btn:hover,.sb-btn.active{color:var(--accent);border-color:var(--border2);background:var(--bg2)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* ── TICKER BAR ── */
+.ticker-bar{display:flex;gap:28px;padding:8px 16px;
+  background:#0d0d0d;border-bottom:2px solid var(--accent);flex-shrink:0}
+.ti-label{color:var(--dim);font-size:9px;letter-spacing:1.5px;margin-bottom:2px}
+.ti-val{font-size:15px;font-weight:600;color:var(--bright)}
+.ti-chg{font-size:10px;margin-left:6px}
+.up{color:var(--green)}.dn{color:var(--red)}
+
+/* ── CONTENT GRID ── */
+.content{flex:1;display:grid;grid-template-columns:1fr 220px;
+  grid-template-rows:1fr 1fr;overflow:hidden;gap:0}
+
+/* ── PANELS ── */
+.panel{border:1px solid var(--border);background:var(--bg2);display:flex;flex-direction:column;overflow:hidden}
+.panel-header{padding:6px 10px;background:#0f0f0f;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;flex-shrink:0}
+.ph-title{color:var(--accent);font-weight:600;font-size:10px;letter-spacing:2px}
+.ph-sub{color:var(--dim);font-size:9px}
+.ph-delay{margin-left:auto;color:var(--dim);font-size:9px}
+.ph-dot{width:6px;height:6px;border-radius:50%;background:var(--red);margin-left:6px;
+  animation:blink 1.5s infinite}
+
+/* ── MARKET MONITOR TABLE ── */
+.monitor-wrap{overflow-y:auto;flex:1}
+table{width:100%;border-collapse:collapse}
+thead th{padding:4px 10px;color:var(--dim);font-size:9px;letter-spacing:1px;
+  text-align:left;border-bottom:1px solid var(--border);position:sticky;top:0;
+  background:#0f0f0f;font-weight:400}
+tbody tr{border-bottom:1px solid #161616;transition:background .1s}
+tbody tr:hover{background:#1a1a1a}
+td{padding:5px 10px;white-space:nowrap}
+.sec-name{color:var(--bright);font-weight:500;font-size:10px;letter-spacing:.5px}
+.price-cell{color:var(--bright);font-weight:600}
+.vol-cell{color:var(--dim)}
+.trend-cell{width:70px}
+
+/* ── SPARKLINE ── */
+canvas.spark{width:70px;height:22px;display:block}
+
+/* ── MACRO PANEL ── */
+.macro-panel{grid-row:1/3;display:flex;flex-direction:column;overflow:hidden}
+.macro-item{flex:1;display:flex;flex-direction:column;justify-content:center;
+  padding:14px 14px;border-bottom:1px solid var(--border)}
+.macro-item:last-child{border-bottom:none}
+.macro-label{color:var(--dim);font-size:9px;letter-spacing:1.5px;margin-bottom:6px}
+.macro-val{font-size:26px;font-weight:600;color:var(--yellow)}
+
+/* ── NEWS PANEL ── */
+.news-panel{overflow-y:auto;flex:1;padding:0}
+.news-item{padding:10px 12px;border-bottom:1px solid var(--border)}
+.news-meta{color:var(--dim);font-size:9px;letter-spacing:1px;margin-bottom:4px}
+.news-headline{color:var(--bright);font-size:10px;line-height:1.5}
+.news-tags{display:flex;gap:5px;margin-top:5px}
+.tag{border:1px solid var(--border2);color:var(--dim);padding:1px 5px;
+  font-size:8px;letter-spacing:1px}
+
+/* ── VOLATILITY PANEL ── */
+.vol-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+.vix-ring{position:relative;width:100px;height:100px}
+.vix-ring svg{width:100%;height:100%}
+.vix-center{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center}
+.vix-val{font-size:20px;font-weight:700;color:var(--bright)}
+.vix-label{font-size:8px;color:var(--dim);letter-spacing:1px;margin-top:2px}
+.vol-metrics{display:flex;gap:20px}
+.vol-metric{text-align:center}
+.vm-label{color:var(--dim);font-size:8px;letter-spacing:1px;margin-bottom:4px}
+.vm-val{font-weight:700;font-size:13px}
+.vm-val.green{color:var(--green)}.vm-val.orange{color:var(--orange)}
+
+/* ── STATUS BAR ── */
+.statusbar{height:18px;background:#0d0d0d;border-top:1px solid var(--border);
+  display:flex;align-items:center;padding:0 10px;gap:16px;flex-shrink:0}
+.sb-seg{font-size:9px;letter-spacing:1px}
+.sb-seg span{color:var(--dim)}
+.sb-seg.ok{color:var(--green)}.sb-seg.warn{color:var(--orange)}
+.sb-right{margin-left:auto;color:var(--red);font-size:9px;letter-spacing:1px}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2)}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="brand">TERMINAL V4.2</div>
+  <div class="region">USA</div>
+  <span class="cmd-sym">&gt;</span>
+  <input class="cmd-box" value="GOVT US TREASURY 10Y" spellcheck="false">
+  <div class="topbar-right">
+    <span class="ttime" id="clock"></span>
+    <span class="tstatus"><span class="dot"></span>CONNECTED</span>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-btn active">📈</div>
+    <div class="sb-btn">🗞</div>
+    <div class="sb-btn">📊</div>
+    <div class="sb-btn" style="margin-top:auto">⚙</div>
+  </div>
+
+  <div class="main">
+    <!-- TICKER BAR -->
+    <div class="ticker-bar" id="tickerBar">
+      <div class="ti-item"><div class="ti-label">S&amp;P 500</div>
+        <span class="ti-val" id="spx-p">—</span><span class="ti-chg" id="spx-c"></span></div>
+      <div class="ti-item"><div class="ti-label">NASDAQ 100</div>
+        <span class="ti-val" id="ndx-p">—</span><span class="ti-chg" id="ndx-c"></span></div>
+      <div class="ti-item"><div class="ti-label">US 10Y YIELD</div>
+        <span class="ti-val" id="gt10-p">—</span><span class="ti-chg" id="gt10-c"></span></div>
+      <div class="ti-item"><div class="ti-label">DXY INDEX</div>
+        <span class="ti-val" id="dxy-p">—</span><span class="ti-chg" id="dxy-c"></span></div>
+      <div class="ti-item"><div class="ti-label">WTI CRUDE</div>
+        <span class="ti-val" id="cl-p">—</span><span class="ti-chg" id="cl-c"></span></div>
+    </div>
+
+    <div class="content">
+      <!-- MARKET MONITOR -->
+      <div class="panel" style="grid-row:1/2">
+        <div class="panel-header">
+          <span class="ph-title">MARKET MONITOR: USA DOMESTIC</span>
+          <span class="ph-delay">0.5s DELAY</span>
+          <div class="ph-dot"></div>
+        </div>
+        <div class="monitor-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SECURITY / TIKR</th><th>PRICE/YIELD</th>
+                <th>CHG</th><th>% CHG</th><th>VOLUME</th><th>TREND</th>
+              </tr>
+            </thead>
+            <tbody id="monitorBody">
+              <tr><td colspan="6" style="padding:20px;color:var(--dim);text-align:center">
+                Connecting to Bloomberg…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MACRO PANEL (right, spans 2 rows) -->
+      <div class="panel macro-panel" style="grid-column:2;grid-row:1/3">
+        <div class="panel-header"><span class="ph-title">US MACRO SUMMARY</span></div>
+        <div class="macro-item">
+          <div class="macro-label">Real GDP Growth (Q/Q)</div>
+          <div class="macro-val" id="m-gdp">—</div>
+        </div>
+        <div class="macro-item" style="border-bottom:1px solid var(--border)"><!-- spacer --></div>
+        <div class="macro-item">
+          <div class="macro-label">CPI (YoY)</div>
+          <div class="macro-val" id="m-cpi">—</div>
+        </div>
+        <div class="macro-item" style="border-bottom:1px solid var(--border)"><!-- spacer --></div>
+        <div class="macro-item">
+          <div class="macro-label">Unemployment Rate</div>
+          <div class="macro-val" id="m-unemp">—</div>
+        </div>
+        <div class="macro-item" style="border-bottom:none"><!-- spacer --></div>
+      </div>
+
+      <!-- NEWS + VOLATILITY bottom row -->
+      <div style="grid-column:1;grid-row:2;display:grid;grid-template-columns:1fr 240px;overflow:hidden">
+
+        <!-- NEWS -->
+        <div class="panel">
+          <div class="panel-header">
+            <span class="ph-title">TOP STORIES: NORTH AMERICA</span>
+            <span style="color:var(--red);font-size:9px;margin-left:6px">●</span>
+          </div>
+          <div class="news-panel" id="newsPanel">
+            <div style="padding:20px;color:var(--dim)">Loading news…</div>
+          </div>
+        </div>
+
+        <!-- VOLATILITY -->
+        <div class="panel">
+          <div class="panel-header"><span class="ph-title">ANALYTICS: VOLATILITY CLUSTER</span></div>
+          <div class="vol-panel">
+            <div class="vix-ring">
+              <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="#1e1e1e" stroke-width="8"/>
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--yellow)"
+                  stroke-width="8" stroke-dasharray="264" id="vixArc"
+                  stroke-dashoffset="200" stroke-linecap="round"
+                  transform="rotate(-90 50 50)"/>
+              </svg>
+              <div class="vix-center">
+                <div class="vix-val" id="vix-val">—</div>
+                <div class="vix-label">VIX INDEX</div>
+              </div>
+            </div>
+            <div class="vol-metrics">
+              <div class="vol-metric">
+                <div class="vm-label">BETA (SPX)</div>
+                <div class="vm-val green" id="beta-val">—</div>
+              </div>
+              <div class="vol-metric">
+                <div class="vm-label">YIELD SPREAD</div>
+                <div class="vm-val orange" id="spread-val">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end bottom row -->
+    </div><!-- end content -->
+
+    <!-- STATUS BAR -->
+    <div class="statusbar">
+      <span class="sb-seg ok">RT FEED: <b>STABLE</b></span>
+      <span class="sb-seg"><span>BANDWIDTH:</span> 4.2 MBPS</span>
+      <span class="sb-seg"><span>SERVER:</span> US-EAST-1</span>
+      <span class="sb-seg" id="last-refresh"><span>LAST REFRESH:</span> —</span>
+      <span class="sb-right">COPYRIGHT © 2024 TERMINAL FINANCIAL SYSTEMS &nbsp;|&nbsp; FOR INTERNAL USE ONLY</span>
+    </div>
+  </div><!-- end main -->
+</div><!-- end layout -->
+
+<script>
+const API = 'http://localhost:5000/api';
+
+// ── Clock ─────────────────────────────────────────────────────────────────
+function updateClock(){
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',
+      hour12:false,timeZoneName:'short'});
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── Formatting helpers ────────────────────────────────────────────────────
+function fmtPrice(v, decimals=2){
+  if(v==null) return '—';
+  return Number(v).toLocaleString('en-US',{minimumFractionDigits:decimals,maximumFractionDigits:decimals});
+}
+function fmtChg(v, pct=false){
+  if(v==null) return '';
+  const sign = v>=0?'+':'';
+  const cls  = v>=0?'up':'dn';
+  const str  = pct ? `${sign}${v.toFixed(2)}%` : `${sign}${v.toFixed(4)}`;
+  return `<span class="${cls}">${str}</span>`;
+}
+function colorClass(v){ return v==null?'':v>=0?'up':'dn'; }
+
+// ── Sparkline renderer ────────────────────────────────────────────────────
+function drawSparkline(canvas, data){
+  if(!data||data.length<2){return;}
+  const W=canvas.width=canvas.offsetWidth*window.devicePixelRatio||140;
+  const H=canvas.height=canvas.offsetHeight*window.devicePixelRatio||44;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+  const min=Math.min(...data), max=Math.max(...data), range=max-min||1;
+  const pts=data.map((v,i)=>({
+    x:i*(W/(data.length-1)),
+    y:H-(((v-min)/range)*(H*0.8)+H*0.1)
+  }));
+  const rising=data[data.length-1]>=data[0];
+  ctx.strokeStyle=rising?'#00d084':'#ff3b3b';
+  ctx.lineWidth=1.5*window.devicePixelRatio;
+  ctx.beginPath();
+  pts.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));
+  ctx.stroke();
+}
+
+// ── Render indices ────────────────────────────────────────────────────────
+function renderIndices(data){
+  const map={
+    'S&P 500':    ['spx-p','spx-c'],
+    'NASDAQ 100': ['ndx-p','ndx-c'],
+    'US 10Y YIELD':['gt10-p','gt10-c'],
+    'DXY INDEX':  ['dxy-p','dxy-c'],
+    'WTI CRUDE':  ['cl-p','cl-c'],
+  };
+  for(const [label,[pid,cid]] of Object.entries(map)){
+    const d=data[label];
+    if(!d) continue;
+    const dec=label==='US 10Y YIELD'?3:2;
+    document.getElementById(pid).textContent=fmtPrice(d.price,dec);
+    document.getElementById(pid).className='ti-val '+colorClass(d.chg);
+    document.getElementById(cid).innerHTML=fmtChg(d.pct,true);
+  }
+}
+
+// ── Render market monitor ─────────────────────────────────────────────────
+function renderMonitor(rows, sparklines){
+  const tbody=document.getElementById('monitorBody');
+  tbody.innerHTML='';
+  rows.forEach(r=>{
+    const dec=r.type==='yield'||r.type==='fx'?4:2;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td class="sec-name">${r.ticker}</td>
+      <td class="price-cell">${fmtPrice(r.price,dec)}</td>
+      <td class="${colorClass(r.chg)}">${r.chg!=null?(r.chg>=0?'+':'')+r.chg.toFixed(4):'-'}</td>
+      <td class="${colorClass(r.pct)}">${r.pct!=null?(r.pct>=0?'+':'')+r.pct.toFixed(2)+'%':'-'}</td>
+      <td class="vol-cell">${r.volume}</td>
+      <td class="trend-cell"><canvas class="spark" style="width:70px;height:22px"></canvas></td>`;
+    tbody.appendChild(tr);
+    const canvas=tr.querySelector('canvas');
+    const hist=sparklines&&sparklines[r.ticker];
+    if(hist) drawSparkline(canvas, hist);
+  });
+}
+
+// ── Render macro ──────────────────────────────────────────────────────────
+function renderMacro(data){
+  const map={
+    'Real GDP Growth (Q/Q)':'m-gdp',
+    'CPI (YoY)':'m-cpi',
+    'Unemployment Rate':'m-unemp',
+  };
+  for(const [label,id] of Object.entries(map)){
+    const v=data[label];
+    document.getElementById(id).textContent=v!=null?fmtPrice(v,1)+'%':'—';
+  }
+}
+
+// ── Render volatility ─────────────────────────────────────────────────────
+function renderVolatility(data){
+  const vix=data['VIX INDEX'];
+  if(vix!=null){
+    document.getElementById('vix-val').textContent=Number(vix).toFixed(1);
+    // arc: 0=264 offset (empty), max vix ~80 → offset 0
+    const offset=264-(264*Math.min(vix/80,1));
+    document.getElementById('vixArc').setAttribute('stroke-dashoffset',offset.toFixed(1));
+  }
+  const beta=data['BETA (SPX)'];
+  document.getElementById('beta-val').textContent=beta!=null?Number(beta).toFixed(2):'—';
+  const spread=data['YIELD SPREAD'];
+  document.getElementById('spread-val').textContent=spread||'—';
+}
+
+// ── Render news ───────────────────────────────────────────────────────────
+const FALLBACK_NEWS=[
+  {time:'09:12',source:'BLOOMBERG NEWS',
+   headline:"Fed's Powell Signals Rates May Stay Higher for Longer Amid Sticky Inflation",
+   tags:['FED','RATE POLICY']},
+  {time:'08:45',source:'REUTERS',
+   headline:'US Factory Orders Rise More Than Expected as Manufacturing Stabilizes',
+   tags:['ECON','MFG']},
+  {time:'08:02',source:'WSJ',
+   headline:"JPMorgan CEO Dimon Warns of 'Turbulent' Times Ahead for Global Markets",
+   tags:['BANK','JPM']},
+];
+function renderNews(stories){
+  const panel=document.getElementById('newsPanel');
+  const items=(stories&&stories.length>0)?stories:FALLBACK_NEWS;
+  panel.innerHTML=items.map(s=>`
+    <div class="news-item">
+      <div class="news-meta">${s.time||''} &nbsp;|&nbsp; ${s.source||''}</div>
+      <div class="news-headline">${s.headline}</div>
+      <div class="news-tags">${(s.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    </div>`).join('');
+}
+
+// ── Fetch & refresh ───────────────────────────────────────────────────────
+async function fetchAll(){
+  try{
+    const res=await fetch(`${API}/all`,{signal:AbortSignal.timeout(4000)});
+    if(!res.ok) throw new Error('Bad response');
+    const d=await res.json();
+
+    if(d.indices)        renderIndices(d.indices);
+    if(d.market_monitor) renderMonitor(d.market_monitor, d.sparklines||{});
+    if(d.macro)          renderMacro(d.macro);
+    if(d.volatility)     renderVolatility(d.volatility);
+    renderNews(d.news);
+
+    if(d.last_updated){
+      const t=new Date(d.last_updated).toLocaleTimeString();
+      document.getElementById('last-refresh').innerHTML=
+        `<span>LAST REFRESH:</span> ${t}`;
+    }
+  }catch(e){
+    console.warn('Bloomberg API unreachable:',e.message);
+    // show fallback news so UI isn't empty
+    renderNews([]);
+    document.getElementById('last-refresh').innerHTML=
+      `<span style="color:var(--red)">API OFFLINE — run bloomberg_fetcher.py</span>`;
+  }
+}
+
+fetchAll();
+setInterval(fetchAll, 5000);
+</script>
+</body>
+</html>

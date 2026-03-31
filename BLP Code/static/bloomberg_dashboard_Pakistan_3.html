@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TERMINAL V4.2 — PAKISTAN</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&display=swap');
+:root {
+  --bg:#070707;--bg2:#0d0d0d;--border:#1a1a1a;--border2:#222;
+  --green:#00d17a;--red:#ff3535;--yellow:#f0b429;--orange:#ff7a00;
+  --blue:#3d9eff;--text:#b0b0b0;--dim:#404040;--bright:#e5e5e5;
+  --accent:#00d17a;--accent-dk:#006b3c;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  height:100vh;width:100vw;overflow:hidden;
+  background:var(--bg);color:var(--text);
+  font-family:'IBM Plex Mono',monospace;font-size:11px;
+  display:flex;flex-direction:column;
+}
+
+/* TOP BAR */
+.topbar{
+  display:flex;align-items:center;height:30px;padding:0 10px;gap:9px;
+  background:#050505;border-bottom:1px solid #161616;
+  flex:0 0 30px;
+}
+.brand{color:var(--accent);font-weight:700;font-size:11px;letter-spacing:2px;
+  padding-right:10px;border-right:1px solid var(--border2)}
+.region{background:var(--accent);color:#000;font-weight:700;font-size:9px;padding:2px 6px;letter-spacing:1px}
+.cmd-sym{color:var(--accent)}
+.cmd-box{background:none;border:none;outline:none;color:var(--bright);
+  font-family:'IBM Plex Mono',monospace;font-size:11px;width:280px}
+.tr{margin-left:auto;display:flex;align-items:center;gap:16px}
+.ttime{color:var(--dim);font-size:10px;letter-spacing:1px}
+.tstatus{color:var(--accent);font-size:10px;letter-spacing:2px;font-weight:600}
+.dot{display:inline-block;width:5px;height:5px;border-radius:50%;
+  background:var(--accent);margin-right:4px;animation:bl 2s infinite}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.2}}
+.ldot{width:5px;height:5px;border-radius:50%;background:var(--red);
+  animation:bl 1.2s infinite;display:inline-block;flex-shrink:0}
+
+/* TICKER STRIP */
+.tstrip{
+  display:flex;background:#050505;border-bottom:2px solid var(--accent-dk);
+  flex:0 0 38px;
+}
+.ti{display:flex;flex-direction:column;justify-content:center;
+  padding:0 14px;border-right:1px solid var(--border);min-width:0}
+.ti:last-child{border-right:none}
+.ti-lbl{color:var(--dim);font-size:7.5px;letter-spacing:1.5px;margin-bottom:1px}
+.ti-row{display:flex;align-items:baseline;gap:4px}
+.ti-val{font-size:13px;font-weight:700;color:var(--bright);white-space:nowrap}
+.ti-c{font-size:9px;white-space:nowrap}
+.up{color:var(--green)}.dn{color:var(--red)}
+
+/* CONTENT AREA — fills remaining space */
+.content{
+  flex:1 1 0;
+  min-height:0;
+  display:grid;
+  grid-template-columns:230px 1fr 1fr 170px;
+  grid-template-rows:1fr 1fr;
+  overflow:hidden;
+}
+
+/* PANEL */
+.panel{
+  border-right:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  background:var(--bg2);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  min-height:0;
+}
+.ph{
+  padding:4px 8px;background:#090909;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:6px;
+  flex:0 0 auto;
+}
+.pht{color:var(--accent);font-weight:600;font-size:9px;letter-spacing:2px}
+.phr{margin-left:auto;display:flex;align-items:center;gap:5px}
+.ph-delay{color:var(--dim);font-size:7.5px}
+
+/* KSE HERO */
+.kse-hero{
+  flex:1 1 0;min-height:0;
+  overflow-y:auto;
+  display:flex;flex-direction:column;
+  padding:8px 10px;gap:8px;
+}
+.kse-big{padding-bottom:8px;border-bottom:1px solid var(--border)}
+.kse-lbl{color:var(--dim);font-size:7.5px;letter-spacing:1.5px;margin-bottom:2px}
+.kse-price{font-size:20px;font-weight:700;color:var(--bright)}
+.kse-chgs{display:flex;gap:10px;margin-top:4px}
+.kci{display:flex;flex-direction:column;gap:1px}
+.kci-l{color:var(--dim);font-size:7px;letter-spacing:1px}
+.kci-v{font-size:11px;font-weight:600}
+.section-lbl{color:var(--dim);font-size:7.5px;letter-spacing:1.5px;
+  margin-bottom:5px;padding-bottom:3px;border-bottom:1px solid var(--border)}
+.ohlcv{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.oi{display:flex;flex-direction:column;gap:1px}
+.oi-l{color:var(--dim);font-size:7px;letter-spacing:1px}
+.oi-v{font-size:11px;font-weight:600;color:var(--bright)}
+.range-bar{height:3px;background:var(--border2);border-radius:2px;overflow:hidden;margin-top:4px}
+.range-fill{height:100%;background:var(--accent);border-radius:2px;transition:width 1s ease}
+.perf-row{display:flex;justify-content:space-between;align-items:center;padding:2px 0}
+.perf-name{color:var(--bright);font-size:9px;font-weight:500}
+.perf-pct{font-size:9px;font-weight:600}
+
+/* TABLE */
+.tbl-wrap{flex:1 1 0;min-height:0;overflow-y:auto}
+table{width:100%;border-collapse:collapse}
+thead th{
+  padding:3px 7px;color:var(--dim);font-size:7.5px;letter-spacing:1px;
+  text-align:left;border-bottom:1px solid var(--border);
+  position:sticky;top:0;background:#090909;font-weight:400;white-space:nowrap;
+}
+tbody tr{border-bottom:1px solid #0f0f0f;transition:background .1s}
+tbody tr:hover{background:#141414}
+td{padding:3px 7px;white-space:nowrap}
+.sn{color:var(--bright);font-weight:500;font-size:10px}
+.pc{color:var(--bright);font-weight:600;font-size:10px}
+.vc{color:var(--dim);font-size:9px}
+canvas.spark{display:block}
+
+/* MACRO */
+.macro-body{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.mi{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center;
+  padding:0 12px;border-bottom:1px solid var(--border)}
+.mi:last-child{border-bottom:none}
+.mi-lbl{color:var(--dim);font-size:7.5px;letter-spacing:1.5px;margin-bottom:2px}
+.mi-val{font-size:18px;font-weight:700;color:var(--yellow)}
+.mi-bar{height:2px;background:var(--border2);margin-top:4px;border-radius:1px;overflow:hidden}
+.mi-fill{height:100%;border-radius:1px;transition:width 1.2s ease}
+
+/* NEWS */
+.news-body{flex:1 1 0;min-height:0;overflow-y:auto}
+.ni{padding:7px 9px;border-bottom:1px solid var(--border)}
+.ni-meta{color:var(--dim);font-size:7.5px;letter-spacing:.5px;margin-bottom:2px}
+.ni-hl{color:var(--bright);font-size:9.5px;line-height:1.5}
+.ni-tags{display:flex;gap:3px;margin-top:3px;flex-wrap:wrap}
+.tag{border:1px solid var(--border2);color:var(--dim);padding:1px 4px;
+  font-size:7px;letter-spacing:.8px}
+
+/* VOLATILITY */
+.vol-body{flex:1 1 0;min-height:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:8px;padding:8px}
+.vr{position:relative;width:76px;height:76px}
+.vr svg{width:100%;height:100%}
+.vc2{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center}
+.vn{font-size:15px;font-weight:700;color:var(--bright)}
+.vl{font-size:7px;color:var(--dim);letter-spacing:1px;margin-top:1px}
+.vm-row{display:flex;gap:14px}
+.vm{text-align:center}
+.vm-lbl{color:var(--dim);font-size:7px;letter-spacing:1px;margin-bottom:2px}
+.vm-val{font-weight:700;font-size:11px}
+.vm-val.g{color:var(--green)}.vm-val.o{color:var(--orange)}
+.adv-row{display:flex;gap:12px;padding-top:7px;border-top:1px solid var(--border);width:100%;justify-content:center}
+
+/* FX RESERVES */
+.fx-body{flex:1 1 0;min-height:0;display:flex;flex-direction:column;
+  justify-content:space-evenly;padding:10px 12px}
+.fx-item{}
+.fx-lbl{color:var(--dim);font-size:7.5px;letter-spacing:1.5px;margin-bottom:2px}
+.fx-val{font-size:17px;font-weight:700}
+.fx-sub{font-size:7.5px;color:var(--dim);margin-top:1px}
+.fx-div{height:1px;background:var(--border)}
+
+/* STATUS BAR */
+.statusbar{
+  flex:0 0 17px;
+  background:#050505;border-top:1px solid var(--border);
+  display:flex;align-items:center;padding:0 9px;gap:14px;
+}
+.sb{font-size:8px;letter-spacing:.8px}
+.sb span{color:var(--dim)}
+.sb.ok{color:var(--accent)}
+.sb-r{margin-left:auto;color:#252525;font-size:7.5px}
+
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2)}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="brand">TERMINAL V4.2</div>
+  <div class="region">PAK</div>
+  <span class="cmd-sym">&gt;</span>
+  <input class="cmd-box" value="KSE100 INDEX — PAKISTAN EQUITIES" readonly spellcheck="false">
+  <div class="tr">
+    <span class="ttime" id="clock"></span>
+    <span class="tstatus"><span class="dot"></span>CONNECTED</span>
+  </div>
+</div>
+
+<!-- TICKER STRIP -->
+<div class="tstrip">
+  <div class="ti"><div class="ti-lbl">KSE-100</div>
+    <div class="ti-row"><span class="ti-val" id="ti-kse100">—</span><span class="ti-c" id="ti-kse100c"></span></div></div>
+  <div class="ti"><div class="ti-lbl">KSE-30</div>
+    <div class="ti-row"><span class="ti-val" id="ti-kse30">—</span><span class="ti-c" id="ti-kse30c"></span></div></div>
+  <div class="ti"><div class="ti-lbl">PKR / USD</div>
+    <div class="ti-row"><span class="ti-val" id="ti-pkrusd">—</span><span class="ti-c" id="ti-pkrusdc"></span></div></div>
+  <div class="ti"><div class="ti-lbl">PKR / GBP</div>
+    <div class="ti-row"><span class="ti-val" id="ti-pkrgbp">—</span><span class="ti-c" id="ti-pkrgbpc"></span></div></div>
+  <div class="ti"><div class="ti-lbl">PKR / EUR</div>
+    <div class="ti-row"><span class="ti-val" id="ti-pkreur">—</span><span class="ti-c" id="ti-pkreurc"></span></div></div>
+  <div class="ti"><div class="ti-lbl">GOLD (USD/OZ)</div>
+    <div class="ti-row"><span class="ti-val" id="ti-gold">—</span><span class="ti-c" id="ti-goldc"></span></div></div>
+  <div class="ti"><div class="ti-lbl">OIL (WTI)</div>
+    <div class="ti-row"><span class="ti-val" id="ti-oil">—</span><span class="ti-c" id="ti-oilc"></span></div></div>
+</div>
+
+<!-- CONTENT GRID -->
+<div class="content">
+
+  <!-- COL 1, rows 1+2: KSE-100 Hero -->
+  <div class="panel" style="grid-column:1;grid-row:1/3">
+    <div class="ph"><span class="pht">KSE-100 OVERVIEW</span></div>
+    <div class="kse-hero">
+
+      <div class="kse-big">
+        <div class="kse-lbl">KSE-100 INDEX</div>
+        <div class="kse-price" id="kse-price">—</div>
+        <div class="kse-chgs">
+          <div class="kci"><div class="kci-l">CHG (PT)</div><div class="kci-v" id="kse-chg-pt">—</div></div>
+          <div class="kci"><div class="kci-l">CHG (%)</div><div class="kci-v" id="kse-chg-pct">—</div></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-lbl">OHLCV — TODAY</div>
+        <div class="ohlcv">
+          <div class="oi"><div class="oi-l">OPEN</div><div class="oi-v" id="kse-o">—</div></div>
+          <div class="oi"><div class="oi-l">HIGH</div><div class="oi-v up" id="kse-h">—</div></div>
+          <div class="oi"><div class="oi-l">LOW</div><div class="oi-v dn" id="kse-l">—</div></div>
+          <div class="oi"><div class="oi-l">PREV CLOSE</div><div class="oi-v" id="kse-pc">—</div></div>
+          <div class="oi" style="grid-column:1/3">
+            <div class="oi-l">VOLUME</div><div class="oi-v" id="kse-vol">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-lbl">52-WEEK RANGE</div>
+        <div class="ohlcv">
+          <div class="oi"><div class="oi-l">52W LOW</div><div class="oi-v dn" id="kse-52l">—</div></div>
+          <div class="oi"><div class="oi-l">52W HIGH</div><div class="oi-v up" id="kse-52h">—</div></div>
+        </div>
+        <div class="range-bar"><div class="range-fill" id="range-fill" style="width:50%"></div></div>
+      </div>
+
+      <div>
+        <div class="section-lbl">▲ TOP PERFORMERS TODAY</div>
+        <div id="topPerf"><div style="color:var(--dim);font-size:9px">Loading…</div></div>
+      </div>
+
+      <div>
+        <div class="section-lbl">▼ WORST PERFORMERS TODAY</div>
+        <div id="worstPerf"><div style="color:var(--dim);font-size:9px">Loading…</div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- COL 2, row 1: PSX Equities -->
+  <div class="panel" style="grid-column:2;grid-row:1">
+    <div class="ph">
+      <span class="pht">MARKET MONITOR: PSX EQUITIES</span>
+      <div class="phr"><span class="ph-delay">0.5s DELAY</span><span class="ldot" style="margin-left:4px"></span></div>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr>
+        <th>SECURITY</th><th>LAST (PKR)</th><th>OPEN</th><th>HIGH</th><th>LOW</th>
+        <th>CHG</th><th>% CHG</th><th>VOLUME</th><th>TREND</th>
+      </tr></thead>
+      <tbody id="eqBody">
+        <tr><td colspan="9" style="padding:12px;color:var(--dim);text-align:center">Connecting to Bloomberg…</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- COL 3, row 1: Bonds & FX -->
+  <div class="panel" style="grid-column:3;grid-row:1">
+    <div class="ph">
+      <span class="pht">MARKET MONITOR: BONDS &amp; FX</span>
+      <div class="phr"><span class="ph-delay">0.5s DELAY</span><span class="ldot" style="margin-left:4px"></span></div>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr>
+        <th>SECURITY</th><th>YIELD/PRICE</th><th>CHG</th><th>% CHG</th><th>BID</th><th>ASK</th><th>TREND</th>
+      </tr></thead>
+      <tbody id="bdBody">
+        <tr><td colspan="7" style="padding:12px;color:var(--dim);text-align:center">Connecting to Bloomberg…</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- COL 4, row 1: Volatility -->
+  <div class="panel" style="grid-column:4;grid-row:1">
+    <div class="ph"><span class="pht">VOLATILITY</span></div>
+    <div class="vol-body">
+      <div class="vr">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="38" fill="none" stroke="#181818" stroke-width="8"/>
+          <circle cx="50" cy="50" r="38" fill="none" stroke="var(--yellow)"
+            stroke-width="8" stroke-dasharray="239" id="vixArc"
+            stroke-dashoffset="180" stroke-linecap="round"
+            transform="rotate(-90 50 50)" style="transition:stroke-dashoffset 1s ease"/>
+        </svg>
+        <div class="vc2">
+          <div class="vn" id="vix-num">18.5</div>
+          <div class="vl">KSE VOLAT.</div>
+        </div>
+      </div>
+      <div class="vm-row">
+        <div class="vm"><div class="vm-lbl">BETA (KSE)</div><div class="vm-val g" id="beta">1.08</div></div>
+        <div class="vm"><div class="vm-lbl">YLD SPREAD</div><div class="vm-val o" id="yspread">—</div></div>
+      </div>
+      <div class="adv-row">
+        <div class="vm"><div class="vm-lbl">ADV</div><div class="vm-val g" id="adv">—</div></div>
+        <div class="vm"><div class="vm-lbl">DEC</div><div class="vm-val" style="color:var(--red)" id="dec">—</div></div>
+        <div class="vm"><div class="vm-lbl">UNCH</div><div class="vm-val" style="color:var(--dim)" id="unch">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COL 2, row 2: News -->
+  <div class="panel" style="grid-column:2;grid-row:2">
+    <div class="ph">
+      <span class="pht">TOP STORIES: PAKISTAN</span>
+      <span class="ldot" style="margin-left:4px"></span>
+    </div>
+    <div class="news-body" id="newsPanel">
+      <div style="padding:12px;color:var(--dim)">Loading news…</div>
+    </div>
+  </div>
+
+  <!-- COL 3, row 2: Macro -->
+  <div class="panel" style="grid-column:3;grid-row:2">
+    <div class="ph"><span class="pht">PAKISTAN MACRO SUMMARY</span></div>
+    <div class="macro-body">
+      <div class="mi">
+        <div class="mi-lbl">GDP GROWTH (YoY)</div>
+        <div class="mi-val" id="m-gdp">—</div>
+        <div class="mi-bar"><div class="mi-fill" id="mb-gdp" style="width:0%;background:var(--green)"></div></div>
+      </div>
+      <div class="mi">
+        <div class="mi-lbl">CPI INFLATION (YoY)</div>
+        <div class="mi-val" id="m-cpi">—</div>
+        <div class="mi-bar"><div class="mi-fill" id="mb-cpi" style="width:0%;background:var(--red)"></div></div>
+      </div>
+      <div class="mi">
+        <div class="mi-lbl">POLICY RATE (SBP)</div>
+        <div class="mi-val" id="m-rate">—</div>
+        <div class="mi-bar"><div class="mi-fill" id="mb-rate" style="width:0%;background:var(--orange)"></div></div>
+      </div>
+      <div class="mi">
+        <div class="mi-lbl">UNEMPLOYMENT RATE</div>
+        <div class="mi-val" id="m-unemp">—</div>
+        <div class="mi-bar"><div class="mi-fill" id="mb-unemp" style="width:0%;background:var(--blue)"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COL 4, row 2: FX Reserves -->
+  <div class="panel" style="grid-column:4;grid-row:2">
+    <div class="ph"><span class="pht">SBP FX RESERVES</span></div>
+    <div class="fx-body">
+      <div class="fx-item">
+        <div class="fx-lbl">TOTAL RESERVES</div>
+        <div class="fx-val" style="color:var(--green)" id="fx-total">—</div>
+        <div class="fx-sub">USD BILLION</div>
+      </div>
+      <div class="fx-div"></div>
+      <div class="fx-item">
+        <div class="fx-lbl">SBP HELD</div>
+        <div class="fx-val" style="color:var(--yellow)" id="fx-sbp">—</div>
+        <div class="fx-sub">USD BILLION</div>
+      </div>
+      <div class="fx-div"></div>
+      <div class="fx-item">
+        <div class="fx-lbl">IMPORT COVER</div>
+        <div class="fx-val" style="color:var(--orange)" id="fx-cover">—</div>
+        <div class="fx-sub">WEEKS</div>
+      </div>
+      <div class="fx-div"></div>
+      <div class="fx-item">
+        <div class="fx-lbl">PKR / USD (INTERBANK)</div>
+        <div class="fx-val" style="color:var(--bright)" id="fx-pkr">—</div>
+        <div class="fx-sub" id="fx-pkr-chg" style="color:var(--dim)"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- content -->
+
+<!-- STATUS BAR -->
+<div class="statusbar">
+  <span class="sb ok">RT FEED: <b>STABLE</b></span>
+  <span class="sb"><span>EXCHANGE:</span> PSX — KARACHI</span>
+  <span class="sb"><span>BANDWIDTH:</span> 4.2 MBPS</span>
+  <span class="sb"><span>SERVER:</span> ME-SOUTH-1</span>
+  <span class="sb" id="sb-refresh"><span>LAST REFRESH:</span> —</span>
+  <span class="sb-r">COPYRIGHT © 2026 TERMINAL FINANCIAL SYSTEMS &nbsp;|&nbsp; FOR INTERNAL USE ONLY</span>
+</div>
+
+<script>
+const API = 'http://10.2.130.155:5000/api';
+
+// ── Clock PKT ─────────────────────────────────────────────────────────────
+function tick(){
+  const now = new Date();
+  const pkt = new Date(now.getTime() + (5*60 - now.getTimezoneOffset())*60000);
+  const p = n => String(n).padStart(2,'0');
+  document.getElementById('clock').textContent =
+    `${p(pkt.getUTCHours())}:${p(pkt.getUTCMinutes())}:${p(pkt.getUTCSeconds())} PKT`;
+}
+setInterval(tick,1000); tick();
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+const fmtN = (v,d=2) => v==null ? '—' :
+  Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const colorCls = v => v==null?'':v>=0?'up':'dn';
+const sign = v => v>=0?'+':'';
+
+function chgSpan(v, pct=false, d=2){
+  if(v==null) return '<span style="color:var(--dim)">—</span>';
+  const cls = v>=0?'up':'dn';
+  const str = pct ? `${sign(v)}${v.toFixed(d)}%` : `${sign(v)}${v.toFixed(d)}`;
+  return `<span class="${cls}">${str}</span>`;
+}
+
+function fmtVol(v){
+  if(v==null) return '—';
+  if(v>=1e9) return (v/1e9).toFixed(2)+'B';
+  if(v>=1e6) return (v/1e6).toFixed(1)+'M';
+  if(v>=1e3) return (v/1e3).toFixed(0)+'K';
+  return String(Math.round(v));
+}
+
+// ── Sparkline ─────────────────────────────────────────────────────────────
+function drawSpark(canvas, data){
+  if(!data||data.length<2) return;
+  const dpr = window.devicePixelRatio||1;
+  canvas.width  = 60*dpr;
+  canvas.height = 20*dpr;
+  const ctx = canvas.getContext('2d');
+  const min=Math.min(...data), max=Math.max(...data), rng=max-min||1;
+  const W=canvas.width, H=canvas.height;
+  const pts = data.map((v,i)=>({
+    x: i*(W/(data.length-1)),
+    y: H-(((v-min)/rng)*(H*.78)+H*.11)
+  }));
+  ctx.strokeStyle = data[data.length-1]>=data[0] ? '#00d17a' : '#ff3535';
+  ctx.lineWidth   = 1.5*dpr;
+  ctx.beginPath();
+  pts.forEach((p,i) => i===0 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y));
+  ctx.stroke();
+}
+
+// ── Ticker strip ──────────────────────────────────────────────────────────
+function renderStrip(d){
+  const M = {
+    'KSE-100':       ['ti-kse100', 'ti-kse100c', 2],
+    'KSE-30':        ['ti-kse30',  'ti-kse30c',  2],
+    'PKR / USD':     ['ti-pkrusd', 'ti-pkrusdc', 4],
+    'PKR / GBP':     ['ti-pkrgbp', 'ti-pkrgbpc', 4],
+    'PKR / EUR':     ['ti-pkreur', 'ti-pkreurc', 4],
+    'GOLD (USD/OZ)': ['ti-gold',   'ti-goldc',   0],
+    'OIL (WTI)':     ['ti-oil',    'ti-oilc',    2],
+  };
+  for(const [lbl,[pid,cid,dec]] of Object.entries(M)){
+    const v = d[lbl]; if(!v) continue;
+    const pe = document.getElementById(pid);
+    if(pe){ pe.textContent = fmtN(v.price, dec); pe.className = 'ti-val '+colorCls(v.chg); }
+    const ce = document.getElementById(cid);
+    if(ce) ce.innerHTML = chgSpan(v.pct, true, 2);
+  }
+}
+
+// ── KSE Hero ──────────────────────────────────────────────────────────────
+function renderKSE(d){
+  if(!d) return;
+  const set = (id,val) => { const e=document.getElementById(id); if(e) e.textContent=val; };
+  set('kse-price', fmtN(d.price,2));
+  const cp = document.getElementById('kse-chg-pt');
+  if(cp) cp.innerHTML = chgSpan(d.chg, false, 2);
+  const pp = document.getElementById('kse-chg-pct');
+  if(pp) pp.innerHTML = chgSpan(d.pct, true, 2);
+  set('kse-o',   fmtN(d.open,   2));
+  set('kse-h',   fmtN(d.high,   2));
+  set('kse-l',   fmtN(d.low,    2));
+  set('kse-pc',  fmtN(d.prev_close, 2));
+  set('kse-vol', fmtVol(d.volume));
+  set('kse-52l', fmtN(d.low52w,  2));
+  set('kse-52h', fmtN(d.high52w, 2));
+  if(d.price && d.low52w && d.high52w){
+    const pct = Math.max(0,Math.min(100,(d.price-d.low52w)/(d.high52w-d.low52w)*100));
+    document.getElementById('range-fill').style.width = pct+'%';
+  }
+}
+
+function renderPerformers(top, worst){
+  const te = document.getElementById('topPerf');
+  const we = document.getElementById('worstPerf');
+  if(top && te) te.innerHTML = top.map(r=>
+    `<div class="perf-row"><span class="perf-name">${r.ticker}</span>
+     <span class="perf-pct up">${sign(r.pct)}${r.pct.toFixed(2)}%</span></div>`
+  ).join('');
+  if(worst && we) we.innerHTML = worst.map(r=>
+    `<div class="perf-row"><span class="perf-name">${r.ticker}</span>
+     <span class="perf-pct dn">${sign(r.pct)}${r.pct.toFixed(2)}%</span></div>`
+  ).join('');
+}
+
+// ── Equity table ──────────────────────────────────────────────────────────
+function renderEq(rows, sparks){
+  const tb = document.getElementById('eqBody'); tb.innerHTML='';
+  rows.forEach(r=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML=`
+      <td class="sn">${r.ticker}</td>
+      <td class="pc">${fmtN(r.price,2)}</td>
+      <td style="font-size:10px;color:var(--dim)">${fmtN(r.open,2)}</td>
+      <td class="up" style="font-size:10px">${fmtN(r.high,2)}</td>
+      <td class="dn" style="font-size:10px">${fmtN(r.low,2)}</td>
+      <td style="font-size:10px">${chgSpan(r.chg,false,2)}</td>
+      <td style="font-size:10px">${chgSpan(r.pct,true,2)}</td>
+      <td class="vc">${fmtVol(r.volume)}</td>
+      <td><canvas class="spark" style="width:60px;height:20px"></canvas></td>`;
+    tb.appendChild(tr);
+    const hist = sparks&&sparks[r.ticker];
+    if(hist) drawSpark(tr.querySelector('canvas'), hist);
+  });
+}
+
+// ── Bonds table ───────────────────────────────────────────────────────────
+function renderBd(rows, sparks){
+  const tb = document.getElementById('bdBody'); tb.innerHTML='';
+  rows.forEach(r=>{
+    const dec = r.type==='fx'?4:3;
+    const tr = document.createElement('tr');
+    tr.innerHTML=`
+      <td class="sn">${r.ticker}</td>
+      <td class="pc">${fmtN(r.price,dec)}</td>
+      <td style="font-size:10px">${chgSpan(r.chg,false,dec)}</td>
+      <td style="font-size:10px">${chgSpan(r.pct,true,2)}</td>
+      <td class="vc">${fmtN(r.bid,dec)}</td>
+      <td class="vc">${fmtN(r.ask,dec)}</td>
+      <td><canvas class="spark" style="width:60px;height:20px"></canvas></td>`;
+    tb.appendChild(tr);
+    const hist = sparks&&sparks[r.ticker];
+    if(hist) drawSpark(tr.querySelector('canvas'), hist);
+  });
+}
+
+// ── Macro ─────────────────────────────────────────────────────────────────
+function renderMacro(d){
+  [['GDP GROWTH (YoY)',    'm-gdp',  'mb-gdp',  10],
+   ['CPI INFLATION (YoY)','m-cpi',  'mb-cpi',  40],
+   ['POLICY RATE (SBP)',  'm-rate', 'mb-rate', 30],
+   ['UNEMPLOYMENT RATE',  'm-unemp','mb-unemp',15],
+  ].forEach(([k,vid,bid,mx])=>{
+    const v = d[k];
+    if(v!=null){
+      document.getElementById(vid).textContent = fmtN(v,1)+'%';
+      document.getElementById(bid).style.width = Math.min(100,(v/mx)*100)+'%';
+    }
+  });
+}
+
+// ── Volatility ────────────────────────────────────────────────────────────
+function renderVol(d){
+  const vix = d['KSE VOLATILITY'];
+  if(vix!=null){
+    document.getElementById('vix-num').textContent = Number(vix).toFixed(1);
+    document.getElementById('vixArc').setAttribute('stroke-dashoffset',
+      (239-(239*Math.min(vix/60,1))).toFixed(1));
+  }
+  const b=d['BETA (KSE)'], s=d['YIELD SPREAD'];
+  if(b!=null) document.getElementById('beta').textContent    = Number(b).toFixed(2);
+  if(s)       document.getElementById('yspread').textContent = s;
+  if(d.advances!=null)  document.getElementById('adv').textContent  = d.advances;
+  if(d.declines!=null)  document.getElementById('dec').textContent  = d.declines;
+  if(d.unchanged!=null) document.getElementById('unch').textContent = d.unchanged;
+}
+
+// ── FX Reserves ───────────────────────────────────────────────────────────
+function renderFX(d, indices){
+  if(d){
+    if(d.TOTAL!=null) document.getElementById('fx-total').textContent = fmtN(d.TOTAL,2);
+    if(d.SBP!=null)   document.getElementById('fx-sbp').textContent   = fmtN(d.SBP,2);
+    if(d.COVER!=null) document.getElementById('fx-cover').textContent = fmtN(d.COVER,1);
+  }
+  const pkr = indices&&indices['PKR / USD'];
+  if(pkr&&pkr.price!=null){
+    document.getElementById('fx-pkr').textContent = fmtN(pkr.price,4);
+    document.getElementById('fx-pkr-chg').innerHTML = chgSpan(pkr.pct,true,2)+' TODAY';
+  }
+}
+
+// ── News ──────────────────────────────────────────────────────────────────
+const FALLBACK_NEWS=[
+  {time:'09:14',source:'BLOOMBERG MARKETS',
+   headline:"SBP Holds Policy Rate at 12% as Inflation Eases Further Toward Target",
+   tags:['SBP','RATE POLICY']},
+  {time:'08:51',source:'REUTERS',
+   headline:'Pakistan IMF Review Cleared — $1.1bn Tranche to Be Disbursed This Month',
+   tags:['IMF','PKR']},
+  {time:'08:22',source:'DAWN BUSINESS',
+   headline:'KSE-100 Hits Record High on Strong Corporate Earnings and Macro Stability',
+   tags:['PSX','KSE100']},
+  {time:'07:58',source:'THE NEWS',
+   headline:'OGDC, PPL Rally as Petroleum Policy Clarity Boosts E&P Sector Sentiment',
+   tags:['OGDC','PPL','ENERGY']},
+];
+function renderNews(stories){
+  const p = document.getElementById('newsPanel');
+  const items = stories&&stories.length>0 ? stories : FALLBACK_NEWS;
+  p.innerHTML = items.map(s=>`
+    <div class="ni">
+      <div class="ni-meta">${s.time||''}&nbsp;|&nbsp;${s.source||''}</div>
+      <div class="ni-hl">${s.headline}</div>
+      <div class="ni-tags">${(s.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    </div>`).join('');
+}
+
+// ── Fetch ─────────────────────────────────────────────────────────────────
+async function fetchAll(){
+  try{
+    const res = await fetch(`${API}/all`,{signal:AbortSignal.timeout(4000)});
+    if(!res.ok) throw new Error();
+    const d = await res.json();
+    if(d.indices)          renderStrip(d.indices);
+    if(d.kse100)           renderKSE(d.kse100);
+    if(d.top_performers||d.worst_performers)
+      renderPerformers(d.top_performers, d.worst_performers);
+    if(d.equity_monitor)   renderEq(d.equity_monitor,  d.sparklines||{});
+    if(d.bonds_monitor)    renderBd(d.bonds_monitor,   d.sparklines||{});
+    if(d.macro)            renderMacro(d.macro);
+    if(d.volatility)       renderVol(d.volatility);
+    renderFX(d.fx_reserves, d.indices);
+    renderNews(d.news);
+    if(d.last_updated){
+      const t = new Date(d.last_updated).toLocaleTimeString('en-US',{hour12:false});
+      document.getElementById('sb-refresh').innerHTML =
+        `<span>LAST REFRESH:</span> ${t} PKT`;
+    }
+  }catch(e){
+    renderNews([]);
+    document.getElementById('sb-refresh').innerHTML =
+      `<span style="color:var(--red)">⚠ API OFFLINE — run bloomberg_fetcher.py</span>`;
+  }
+}
+
+fetchAll();
+setInterval(fetchAll,5000);
+</script>
+</body>
+</html>
